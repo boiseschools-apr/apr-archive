@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AP Research Archive · Boise High School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A searchable archive of AP Research papers written by Boise Senior High School students, shared with their permission.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: matches boise.boiseschools.org — red utility bar, white header with district logo, red search band with subject icons, white card grid, black footer. Single light theme on purpose (the school site has no dark mode). */
+:root{
+  --red:#a70101; --red-dark:#8c0000; --black:#000; --white:#fff;
+  --ink:#1b1b1b; --gray:#5c5c5c; --line:#dedede; --wash:#f4f4f4; --icon:#d4d4d4;
+  --head:"Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body:"Barlow", "Segoe UI", Arial, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--white);color:var(--ink);font:400 16px/1.5 var(--body)}
+a{color:var(--red)}
+button{font:inherit}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.in{max-width:1180px;margin:0 auto;padding-left:max(20px, env(safe-area-inset-left, 0px));padding-right:max(20px, env(safe-area-inset-right, 0px))}
+
+/* utility bar */
+.util{background:var(--red);color:var(--white);font:500 15px/1 var(--body)}
+.util .in{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:17px;max-width:none;padding-left:max(clamp(16px,3vw,40px), env(safe-area-inset-left, 0px));padding-right:max(clamp(16px,3vw,40px), env(safe-area-inset-right, 0px))}
+.util a{color:var(--white);text-decoration:none}
+.util a:hover{text-decoration:underline}
+.util nav{display:flex}
+.util nav a{padding:0 18px;border-left:1px solid rgba(255,255,255,.35)}
+.util nav a:first-child{border-left:0;padding-left:0}
+
+/* header */
+.masthead .in{display:flex;align-items:center;gap:22px;padding-block:22px}
+.masthead img{width:78px;height:auto;display:block;flex:none}
+.masthead h1{margin:0;font:600 38px/1.05 var(--head);color:var(--red);letter-spacing:-.005em}
+.masthead p{margin:6px 0 0;font:500 17px/1.3 var(--body);color:var(--black)}
+
+/* search band */
+.band{background:
+  repeating-linear-gradient(135deg, rgba(0,0,0,.06) 0 140px, rgba(0,0,0,0) 140px 280px),
+  linear-gradient(180deg, var(--red) 0%, #9b0202 100%);
+  color:var(--white);border-bottom:6px solid #e7c3c3}
+.band .in{padding-block:34px 28px;display:grid;gap:18px}
+.band h2{margin:0;font:600 34px/1.1 var(--head);text-align:center}
+.search{display:flex;background:var(--white);border-radius:4px;overflow:hidden;max-width:820px;width:100%;margin:0 auto}
+.search input{flex:1;min-width:0;border:0;padding:15px 16px;font:500 18px/1.3 var(--body);color:var(--ink);outline:none}
+.search input::placeholder{color:#8a8a8a}
+.search button{border:0;background:var(--black);color:var(--white);font-weight:600;padding:0 22px;cursor:pointer}
+.search button:hover{background:#222}
+
+.areas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:1120px;width:100%;margin:6px auto 0}
+.area{border:0;background:transparent;color:var(--white);cursor:pointer;padding:12px 6px 10px;border-radius:4px;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center}
+.area svg{width:40px;height:40px;fill:var(--icon)}
+.area span{font:600 17px/1.15 var(--body)}
+.area small{font:500 13px/1 var(--body);opacity:.8}
+.area:hover{background:rgba(0,0,0,.14)}
+.area[aria-pressed="true"]{background:var(--white);color:var(--red)}
+.area[aria-pressed="true"] svg{fill:var(--red)}
+
+.controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;font:500 15px var(--body)}
+.controls label{display:inline-flex;align-items:center;gap:8px}
+.controls select{font:500 15px var(--body);color:var(--ink);background:var(--white);border:0;border-radius:4px;padding:7px 8px;max-width:58vw}
+.controls input[type=checkbox]{width:17px;height:17px;accent-color:var(--black)}
+
+/* results */
+.results .in{padding-block:44px 64px}
+.results h2{margin:0 0 4px;text-align:center;font:600 40px/1.1 var(--head);color:var(--red)}
+.count{text-align:center;color:var(--gray);margin:0 0 26px;font-variant-numeric:tabular-nums}
+.clear{border:0;background:none;color:var(--red);text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+ol.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+.card{height:100%;display:flex;flex-direction:column;gap:10px;background:var(--white);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:3px;padding:18px 20px 20px;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:box-shadow .15s, transform .15s}
+.card:hover{box-shadow:0 8px 22px rgba(0,0,0,.12);transform:translateY(-2px)}
+.card .meta{display:flex;justify-content:space-between;gap:10px;font:600 13px/1.2 var(--body);color:var(--red);text-transform:uppercase;letter-spacing:.05em}
+.card .meta span{color:var(--gray);font-weight:500;text-transform:none;letter-spacing:0;white-space:nowrap}
+.card h3{margin:0;font:600 23px/1.15 var(--head)}
+.card h3 button{all:unset;cursor:pointer;color:var(--black);display:block}
+.card h3 button:hover{color:var(--red)}
+.card h3 button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.card .summary{margin:0;font-size:15px;color:#3a3a3a;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .method{margin:0;font-size:13.5px;color:var(--gray)}
+.card .method b{font-weight:600;color:var(--black)}
+.note{margin:-18px 0 22px;text-align:center;color:var(--gray);font-size:14.5px}
+.note button{border:0;background:none;padding:0;color:var(--red);text-decoration:underline;cursor:pointer}
+.card .actions{margin-top:auto;padding-top:8px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:500 15px/1 var(--body);padding:11px 18px;border-radius:2px;text-decoration:none;cursor:pointer;border:2px solid var(--black)}
+.btn.dark{background:var(--black);color:var(--white)}
+.btn.dark:hover{background:var(--red);border-color:var(--red)}
+.btn.light{background:var(--white);color:var(--black)}
+.btn.light:hover{border-color:var(--red);color:var(--red)}
+.btn.off{background:var(--wash);border-color:var(--wash);color:var(--gray);pointer-events:none}
+strong.hit{color:var(--red);font-weight:700}
+.empty{grid-column:1/-1;padding:36px 0;text-align:center;color:var(--gray)}
+
+/* detail view */
+dialog{border:0;padding:0;border-radius:4px;width:min(760px, calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+/* When the page sits in a tall embed (Google Sites), the detail view opens in the page flow so the site's own scroll moves it */
+dialog.inline{position:absolute;left:0;right:0;margin:0 auto;max-height:none;overflow:visible;z-index:50}
+.inline-backdrop{position:absolute;left:0;top:0;width:100%;background:rgba(0,0,0,.55);z-index:40}
+.d-head{background:var(--red);color:var(--white);padding:20px 56px 18px 24px;position:relative}
+.d-head .meta{font:600 13px/1.2 var(--body);text-transform:uppercase;letter-spacing:.06em;opacity:.9}
+.d-head h3{margin:6px 0 0;font:600 30px/1.1 var(--head)}
+.d-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:0;background:var(--white);color:var(--black);font:600 20px/1 var(--body);cursor:pointer}
+.d-body{padding:22px 24px 26px;display:grid;gap:18px}
+.d-body h4{margin:0 0 6px;font:600 20px/1.1 var(--head);color:var(--red)}
+.d-body p{margin:0}
+.d-facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
+.d-facts b{font-weight:600}
+.d-kw{display:flex;flex-wrap:wrap;gap:6px}
+.d-kw button{border:1px solid var(--line);background:var(--wash);border-radius:2px;padding:6px 10px;cursor:pointer;font-size:14px}
+.d-kw button:hover{border-color:var(--red);color:var(--red)}
+.cite{border:1px solid var(--line);border-radius:3px}
+.cite-tabs{display:flex;border-bottom:1px solid var(--line)}
+.cite-tabs button{border:0;background:var(--wash);padding:9px 16px;cursor:pointer;font-weight:600;color:var(--gray)}
+.cite-tabs button[aria-selected="true"]{background:var(--white);color:var(--black);box-shadow:inset 0 -3px 0 var(--red)}
+.cite-text{padding:14px 16px;font-size:15px;line-height:1.55;word-break:break-word}
+.cite-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.copied{font-size:14px;color:#1f7a3f;font-weight:600}
+
+/* footer */
+footer{background:var(--black);color:var(--white);border-top:4px solid #b9b9b9}
+footer .in{padding-block:34px 26px;display:grid;gap:16px;justify-items:center;text-align:center}
+.brave-img{display:block;width:min(1100px,100%);height:auto;margin:-20px 0}
+.brave{display:flex;align-items:center;gap:12px;font:700 26px/1 var(--head);letter-spacing:.18em;color:#d8d8d8;text-transform:uppercase}
+.brave img{width:36px;height:36px;border-radius:50%}
+footer .logo{width:118px;height:112px;object-fit:cover;object-position:top}
+.fine{font-size:14px;color:#cfcfcf;display:grid;gap:4px}
+.fine b{color:var(--white);font-weight:600;font-size:17px}
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font-size:14px}
+.legal-links button,.legal-links a{border:0;background:none;padding:0;font:inherit;color:#cfcfcf;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.legal-links button:hover,.legal-links a:hover{color:var(--white)}
+.policy p+p{margin-top:8px}
+.submit{display:grid;gap:12px;justify-items:center;font-size:15px;color:#cfcfcf}
+.submit a{display:inline-block;border:2px solid var(--white);color:var(--white);padding:11px 20px;font:600 16px/1 var(--body);text-decoration:none}
+.submit a:hover{background:var(--white);color:var(--black)}
+
+@media (max-width:900px){
+  .areas{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(-1 * max(20px, env(safe-area-inset-left, 0px)));padding-inline:max(20px, env(safe-area-inset-left, 0px));scrollbar-width:none}
+  .areas::-webkit-scrollbar{display:none}
+  .area{flex:0 0 112px;scroll-snap-align:start}
+}
+@media (max-width:700px){
+  .util .in{font-size:14px;gap:10px}
+  .util nav a{padding:0 10px}
+  .masthead .in{gap:14px;padding-block:16px}
+  .masthead img{width:58px}
+  .masthead h1{font-size:29px}
+  .masthead p{font-size:15px}
+  .band h2{font-size:28px}
+  .search button{padding:0 14px}
+  .area svg{width:30px;height:30px}
+  .area span{font-size:15px}
+  .results h2{font-size:32px}
+  ol.grid{grid-template-columns:minmax(0,1fr)}
+  .d-head h3{font-size:25px}
+  .brave{font-size:18px;letter-spacing:.12em}
+  .brave img{width:28px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.loading{color:var(--gray)}
+</style>
+</head>
+<body>
+
+<div class="util">
+  <div class="in">
+    <a href="https://boise.boiseschools.org/" target="_blank" rel="noopener">Boise Senior High School</a>
+    <nav aria-label="Archive links">
+      <a href="#papers">All Papers</a>
+      <a href="#about">About</a>
+    </nav>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="in">
+    <img src="https://files.smartsites.parentsquare.com/11080/header_logo_img_89p4uaiqm6u7aejfjhk.png" alt="Boise Schools logo">
+    <div>
+      <h1>AP Research Archive</h1>
+      <p>Student research from Boise Senior High School</p>
+    </div>
+  </div>
+</header>
+
+<section class="band" aria-label="Search">
+  <div class="in">
+    <h2>Search the Archive</h2>
+    <form class="search" id="form" role="search">
+      <input id="q" type="search" autocomplete="off" placeholder="Search by topic, keyword, or question" aria-label="Search papers">
+      <button type="submit">Search</button>
+    </form>
+    <div class="areas" id="areas" role="group" aria-label="Browse by area"></div>
+    <div class="controls">
+      <label for="disc">Subject <select id="disc"><option value="All">All subjects</option></select></label>
+      <label for="method">Method <select id="method"><option value="All">Any method</option></select></label>
+      <label for="year" id="year-wrap" hidden>Year <select id="year"><option value="All">All years</option></select></label>
+      <label for="sort">Sort <select id="sort"><option value="rel">Best match</option><option value="title">Title A–Z</option><option value="disc">Subject</option><option value="year">Newest first</option></select></label>
+      <label for="exact"><input id="exact" type="checkbox"> Exact words only</label>
+    </div>
+  </div>
+</section>
+
+<main class="results" id="papers">
+  <div class="in">
+    <h2 id="heading">All Papers</h2>
+    <p class="count" id="count"></p>
+    <p class="note" id="note" hidden></p>
+    <ol class="grid" id="list"></ol>
+  </div>
+</main>
+
+<dialog id="detail" aria-labelledby="d-title">
+  <div class="d-head">
+    <div class="meta" id="d-meta"></div>
+    <h3 id="d-title"></h3>
+    <button class="d-close" id="d-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="d-body">
+    <section><h4>Summary</h4><p id="d-sum"></p></section>
+    <section><h4>Research Question</h4><p id="d-rq"></p></section>
+    <div class="d-facts" id="d-facts"></div>
+    <section><h4>Keywords</h4><div class="d-kw" id="d-kw"></div></section>
+    <div class="cite-row" id="d-actions"></div>
+    <section>
+      <h4>Cite This Paper</h4>
+      <div class="cite">
+        <div class="cite-tabs" role="tablist">
+          <button type="button" role="tab" id="t-mla" aria-selected="true">MLA</button>
+          <button type="button" role="tab" id="t-apa" aria-selected="false">APA</button>
+        </div>
+        <div class="cite-text" id="d-cite"></div>
+      </div>
+    </section>
+    <div class="cite-row">
+      <button class="btn light" type="button" id="copy-cite">Copy citation</button>
+      <button class="btn light" type="button" id="copy-link">Copy link to this paper</button>
+      <span class="copied" id="copied" aria-live="polite"></span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="info" aria-labelledby="i-title">
+  <div class="d-head">
+    <div class="meta">AP Research Archive</div>
+    <h3 id="i-title">Terms, Privacy &amp; Accessibility</h3>
+    <button class="d-close" id="i-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="d-body">
+    <section class="policy"><h4>Using the papers</h4><p>Each paper belongs to the student who wrote it. You're welcome to read, download and cite papers for personal or classroom use, but please don't republish or sell them, use them to train AI, or turn in any part as your own work.</p></section>
+    <section class="policy"><h4>About the papers</h4><p>These are student papers. They haven't been peer reviewed, and the views in them are the authors' own, not those of Boise High School or the Boise School District.</p></section>
+    <section class="policy"><h4>Corrections and takedowns</h4><p>If you wrote one of these papers and want it changed or taken down, or you find personal information that shouldn't be here, email Boise High's AP Research teacher, Mr. Stan, at <a href="mailto:Doug.Stan@boiseschools.org">Doug.Stan@boiseschools.org</a> and it will be taken care of.</p></section>
+    <section class="policy"><h4>Privacy</h4><p>The site only shows the paper details each student agreed to share. Author names, contact details and permission forms stay with the school and are never posted, sold or shared. The archive itself doesn't set cookies or collect information about visitors; it runs on Google services, which have their own privacy policy.</p></section>
+    <section class="policy"><h4>Accessibility</h4><p>We want the archive to work for everyone. If any part of the site is hard to use with a screen reader or other assistive technology, email Mr. Stan and we'll help.</p></section>
+    <section class="policy"><h4>Trademarks</h4><p>AP® and Advanced Placement® are registered trademarks of College Board, which is not affiliated with and does not endorse this site.</p></section>
+  </div>
+</dialog>
+
+<footer id="about">
+  <div class="in">
+    <img class="brave-img" src="https://files.smartsites.parentsquare.com/11080/fp6o87c3f8gmfobkeli.png" alt="Home of the Brave">
+    <img class="logo" src="https://files.smartsites.parentsquare.com/11080/footer_logo_img_j5db1vpl18oc4lijgec.png" alt="Boise Schools logo">
+    <div class="submit" id="submit" hidden>
+      <span>Finished your AP Research paper? Submit it to the archive for teacher review.</span>
+      <a id="submit-link" href="#" target="_blank" rel="noopener">Submit your paper</a>
+    </div>
+    <div class="fine">
+      <b>Boise Senior High School · AP Research Archive</b>
+      <span>Every paper here was written by a Boise High AP Research student and is posted with their permission. We don't publish student names.</span>
+    </div>
+    <nav class="legal-links" aria-label="Site policies">
+      <button type="button" id="open-info">Terms, privacy &amp; accessibility</button>
+      <a href="mailto:Doug.Stan@boiseschools.org">Contact Mr. Stan</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* Data comes from the public copy that "Publish changes" writes: approved papers, public columns only. */
+  var DATA_SHEET = '1RFzO9gPV_nv2P29ojawTDznLqxd-vRvh6XmIUhPexlc';
+  var PAPERS = [], BOOT = {};
+
+  var AREAS = [
+    {id:'sci', name:'Science & Health', disc:['Biology','Environmental Science','Forensic Science','Chemistry','Physics','Earth Science','Mathematics','Public Health','Bioethics','Medicine','Reproductive Health'],
+     icon:'<path d="M9 2h6v2h-1v5.2l5.6 9.4A2 2 0 0 1 17.9 21H6.1a2 2 0 0 1-1.7-2.4L10 9.2V4H9z"/>'},
+    {id:'tech', name:'Technology & Engineering', disc:['Engineering','Computer Science','Technology'],
+     icon:'<path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.7c.1.6.1 1.2 0 1.8l2 1.7-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.7a6 6 0 0 1 0-1.8l-2-1.7 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z" transform="translate(0 1.5)"/>'},
+    {id:'psych', name:'Psychology', disc:['Psychology','Cognitive Psychology','Social Psychology','Cultural Psychology','Clinical Psychology'],
+     icon:'<path fill-rule="evenodd" d="M10.2 2C5.9 2 2.6 5.3 2.6 9.5c0 2.4 1.1 4.4 2.9 5.8V22h8.6v-2.9h2.3c1 0 1.8-.8 1.8-1.8v-2.8l1.7-.6c.5-.2.7-.7.4-1.1l-1.9-3.2C18 5.2 14.6 2 10.2 2zm.3 4a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/>'},
+    {id:'sports', name:'Sports', disc:['Sports Science','Sports Medicine','Exercise Science','Sports Policy','Kinesiology'],
+     icon:'<path fill-rule="evenodd" d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v4H8v-4h3v-2.1A5 5 0 0 1 7.4 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/>'},
+    {id:'soc', name:'Social Sciences', disc:['Sociology','Economics','Political Science','Anthropology','Gender Studies','History','Law','Geography','Social Work','Criminology'],
+     icon:'<circle cx="9" cy="7" r="3.3"/><circle cx="17.2" cy="8.2" r="2.6"/><path d="M2.5 20c0-3.8 2.9-6.4 6.5-6.4s6.5 2.6 6.5 6.4z"/><path d="M16.4 13.3c3.1 0 5.1 2.3 5.1 5.4V20h-4.6c0-2.6-.8-4.8-2.2-6.4.5-.2 1.1-.3 1.7-.3z"/>'},
+    {id:'arts', name:'Arts & Media', disc:['Arts','Art History','Media Studies','Music','Film'],
+     icon:'<path fill-rule="evenodd" d="M3 4.5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zm7 3.4v6.2l5.2-3.1z"/><path d="M7 19.5h10v1.8H7z"/>'},
+    {id:'lang', name:'Language & Learning', disc:['Linguistics','Education','English','World Languages'],
+     icon:'<path d="M2 5.2c3.2-1.6 6.6-1.4 9.3.6V20c-2.8-1.9-6.2-2-9.3-.6zM22 5.2c-3.2-1.6-6.6-1.4-9.3.6V20c2.8-1.9 6.2-2 9.3-.6z"/>'}
+  ];
+  function areaIdByName(n){ n=fold(n).trim(); for(var i=0;i<AREAS.length;i++) if(fold(AREAS[i].name)===n||AREAS[i].id===n) return AREAS[i].id; return ''; }
+  function areasOf(p){
+    if(p._areas) return p._areas;
+    var out=[areaIdByName(p.category||''), areaIdByName(p.also||'')].filter(Boolean);
+    if(!out.length) for(var i=0;i<AREAS.length;i++) if(AREAS[i].disc.indexOf(p.discipline)>-1){ out=[AREAS[i].id]; break; }
+    out=out.filter(function(v,k){return out.indexOf(v)===k;});
+    return (p._areas=out);
+  }
+  function areaNames(p){ return areasOf(p).map(function(id){ for(var i=0;i<AREAS.length;i++) if(AREAS[i].id===id) return AREAS[i].name; return ''; }); }
+  function methods(p){ return String(p.method||'').split(/[;,]/).map(function(s){return s.trim();}).filter(Boolean); }
+
+  var state = { q:'', area:'All', disc:'All', method:'All', year:'All', exact:false, sort:'rel' };
+  var semantic = { ready:false, embed:null, vecs:null, qcache:{} };
+  var $ = function(id){ return document.getElementById(id); };
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function kws(p){ return String(p.keywords||'').split(/[;,]/).map(function(s){return s.trim();}).filter(Boolean); }
+  function fold(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+  var STOP = {the:1,a:1,an:1,of:1,and:1,or:1,in:1,on:1,to:1,for:1,how:1,what:1,does:1,do:1,is:1,are:1,with:1,about:1,by:1,from:1,at:1,that:1,this:1,its:1,their:1};
+  function stem(t){ return t.length>5 ? t.replace(/(ings|ing|ies|es|ed|al|ly|s)$/,'') : t.length>3 ? t.replace(/s$/,'') : t; }
+  function terms(q){
+    var raw=fold(q).split(/[^a-z0-9'-]+/).filter(Boolean);
+    var ts=raw.filter(function(t){return t.length>1 && !STOP[t];}).map(stem);
+    if(!ts.length) ts=raw;                 // e.g. just "a": search it as the start of a word
+    return ts;
+  }
+  function reEsc(t){ return t.replace(/[.*+?^$\{}()|[\]\\]/g,'\\$&'); }
+
+  /* keyword scoring */
+  var FIELDS = [['title',4],['keywords',3],['topic',3],['areas',2],['discipline',2],['method',2],['rq',1],['summary',1]];
+  function field(p,f){
+    p._f=p._f||{};
+    if(p._f[f]==null) p._f[f]=fold(f==='keywords'?kws(p).join(' '):f==='areas'?areaNames(p).join(' '):p[f]);
+    return p._f[f];
+  }
+  // words people type -> words the papers use
+  var SYN={kid:['child'],kids:['child'],child:['kid'],teen:['adolescent','youth','high school'],teens:['adolescent','youth','high school'],teenager:['adolescent','teen'],
+    movie:['film'],movies:['film'],film:['movie'],tv:['television','show'],sport:['athlet','sports'],athlete:['sport'],bike:['cycling','cyclist'],biking:['cycling'],
+    money:['cost','price','econom','financ'],cost:['price','econom'],price:['cost','pricing'],covid:['pandemic'],climate:['global warming','environment'],
+    mental:['psycholog','depress','anxiety','trauma'],depression:['mental health'],school:['student','education','teacher'],college:['university'],
+    doctor:['physician','medical'],animal:['wildlife','horse','cattle','rabbit','coral'],animals:['wildlife','animal'],music:['song','lyric','album'],song:['music','lyric'],
+    women:['female','gender','feminis'],woman:['female','gender'],girls:['female','women'],boys:['male','men'],ai:['artificial intelligence','machine learning'],
+    ski:['skiing','skier','snowboard'],skiing:['ski'],snowboard:['ski'],idaho:['boise'],boise:['idaho'],law:['legislat','legal','policy'],
+    government:['policy','politic','legislat'],race:['racism','racial'],history:['historical','medieval','century'],art:['artist','painting','ballet','photograph'],
+    tech:['technology','engineering'],health:['medic','public health','disease'],psych:['psycholog'],technology:['engineering'],engineering:['design'],science:['biolog','environment','experiment']};
+  var VOCAB=null;
+  function vocab(){
+    if(VOCAB) return VOCAB; var set={};
+    PAPERS.forEach(function(p){ FIELDS.forEach(function(f){ field(p,f[0]).split(/[^a-z0-9'-]+/).forEach(function(w){ if(w.length>3) set[w]=1; }); }); });
+    return (VOCAB=Object.keys(set));
+  }
+  function edits(a,b,max){
+    if(Math.abs(a.length-b.length)>max) return max+1;
+    var prev=[],cur,i,j; for(j=0;j<=b.length;j++) prev[j]=j;
+    for(i=1;i<=a.length;i++){ cur=[i]; var lo=i;
+      for(j=1;j<=b.length;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); if(cur[j]<lo) lo=cur[j]; }
+      if(lo>max) return max+1; prev=cur; }
+    return prev[b.length];
+  }
+  // typo tolerance: a word that matches nothing is also matched to the closest real word(s)
+  var fixes={};
+  function expand(t){
+    var alts=[t].concat(SYN[t]||[]);
+    if(t.length>=4){
+      var V=vocab(), hit=V.some(function(w){return w.indexOf(t)===0;});
+      if(!hit){
+        var max=t.length>=7?2:1, best=[], bestD=max+1;
+        V.forEach(function(w){ var d=Math.min(edits(t,w,max), edits(t,w.slice(0,t.length),max)); if(d<bestD){bestD=d;best=[w];} else if(d===bestD) best.push(w); });
+        if(bestD<=max){ best=best.slice(0,3); alts=alts.concat(best); fixes[t]=best[0]; }
+      }
+    }
+    return alts;
+  }
+  function kwScore(p, ts, phrase){
+    if(!ts.length) return {s:0,cov:0};
+    var s=0, hits=0;
+    ts.forEach(function(t){
+      var best=0, re=new RegExp('\\b('+expand(t).map(reEsc).join('|')+')');
+      FIELDS.forEach(function(f){ var v=field(p,f[0]); if(v && re.test(v)) best=Math.max(best,f[1]); });
+      if(best) hits++;
+      s+=best;
+    });
+    if(phrase && phrase.length>3){ FIELDS.forEach(function(f){ if(field(p,f[0]).indexOf(phrase)>-1) s+=f[1]; }); }
+    var cov=hits/ts.length;
+    if(fold(p.title).indexOf(phrase)===0) s+=4;
+    return {s: cov===1 ? s*1.5 : s, cov: cov};
+  }
+
+  /* meaning-based search, runs in the visitor's browser */
+  function docText(p){ return [p.title, p.topic, areaNames(p).join(', '), kws(p).join(', '), p.rq, p.summary].filter(Boolean).join('. '); }
+  function hash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return (h>>>0).toString(36); }
+  function dot(a,b){ var s=0; for(var i=0;i<a.length;i++) s+=a[i]*b[i]; return s; }
+  var CACHE_KEY='apr-vecs-v4';
+  async function initSemantic(){
+    try{
+      var T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js');
+      T.env.allowLocalModels=false;
+      var ex = await T.pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype:'q8', device:'wasm' });
+      semantic.embed = async function(texts){ var o=await ex(texts,{pooling:'mean',normalize:true}); return o.tolist(); };
+      var cache={}; try{ cache=JSON.parse(localStorage.getItem(CACHE_KEY)||'{}'); }catch(e){}
+      var need=[], vecs=new Array(PAPERS.length);
+      PAPERS.forEach(function(p,i){ var k=hash(docText(p)); if(cache[k]) vecs[i]=cache[k]; else need.push(i); });
+      for(var b=0;b<need.length;b+=16){
+        var chunk=need.slice(b,b+16), out=await semantic.embed(chunk.map(function(i){return docText(PAPERS[i]);}));
+        chunk.forEach(function(i,j){ vecs[i]=out[j].map(function(x){return Math.round(x*1e4)/1e4;}); cache[hash(docText(PAPERS[i]))]=vecs[i]; });
+      }
+      try{ localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); }catch(e){}
+      semantic.vecs=vecs; semantic.ready=true;
+      if(state.q) render();
+    }catch(err){
+      console.warn('Meaning-based search unavailable; using keyword search.', err);
+    }
+  }
+
+  /* ranking */
+  var seq=0;
+  function inFilters(p){
+    return (state.area==='All' || areasOf(p).indexOf(state.area)>-1) &&
+           (state.disc==='All' || p.discipline===state.disc) &&
+           (state.method==='All' || methods(p).indexOf(state.method)>-1) &&
+           (state.year==='All' || p.year===state.year);
+  }
+  async function rank(){
+    var my=++seq;
+    var pool=PAPERS.map(function(p,i){return {p:p,i:i};}).filter(function(x){return inFilters(x.p);});
+    var q=state.q.trim();
+    if(!q) return pool.map(function(x){return {p:x.p,score:0};});
+    fixes={}; var ts=terms(q), phrase=fold(q);
+    var kwMax=0; pool.forEach(function(x){ var k=kwScore(x.p,ts,phrase); x.kw=k.s; x.cov=k.cov; kwMax=Math.max(kwMax,x.kw); });
+    var useSem = !state.exact && semantic.ready && q.replace(/\s/g,'').length>=3;
+    if(useSem){
+      var qv=semantic.qcache[q];
+      if(!qv){ qv=(await semantic.embed([q]))[0]; semantic.qcache[q]=qv; }
+      if(my!==seq) return null;
+      pool.forEach(function(x){ x.sem=dot(qv, semantic.vecs[x.i]); });
+      var semMax=Math.max.apply(null,pool.map(function(x){return x.sem;}).concat([0.0001]));
+      var cutoff=Math.max(0.24, semMax*0.6);
+      var hits=pool.filter(function(x){ return x.sem>=cutoff || x.cov===1 || (x.cov>=0.5 && x.sem>=cutoff*0.75); });
+      if(!hits.length){                     // nothing close: show the nearest few instead of an empty page
+        hits=pool.slice().sort(function(a,b){return b.sem-a.sem;}).slice(0,6);
+        hits.forEach(function(x){ x.near=true; });
+      }
+      return hits.map(function(x){ return {p:x.p, near:x.near, score:0.65*Math.max(0,x.sem)/semMax + 0.35*(kwMax? x.kw/kwMax : 0)}; });
+    }
+    var all=pool.filter(function(x){return x.cov===1;});
+    if(!all.length) all=pool.filter(function(x){return x.kw>0;});
+    return all.map(function(x){return {p:x.p,score:x.kw};});
+  }
+
+  /* cards */
+  function hi(text){
+    var ts=terms(state.q); if(!ts.length) return esc(text);
+    var all=[]; ts.forEach(function(t){ all=all.concat(t.length>=4&&fixes[t]?[t,fixes[t]]:[t]); });
+    var re=new RegExp('\\b('+all.map(reEsc).join('|')+')','gi');
+    return esc(text).replace(re,'<strong class="hit">$1</strong>');
+  }
+  function readBtn(p){
+    return p.pdf ? '<a class="btn dark" href="'+esc(p.pdf)+'" target="_blank" rel="noopener">Read Paper</a>'
+                 : '<span class="btn off">PDF coming soon</span>';
+  }
+  function card(r){
+    var p=r.p, k=kws(p).slice(0,4), m=methods(p);
+    var side=[p.pages?p.pages+' pages':'', p.year||''].filter(Boolean).join(' · ');
+    return '<li><article class="card">'+
+      '<div class="meta">'+esc(p.discipline)+'<span>'+esc(side)+'</span></div>'+
+      '<h3><button type="button" data-open="'+esc(p.id)+'">'+hi(p.title)+'</button></h3>'+
+      (p.summary?'<p class="summary">'+hi(p.summary)+'</p>':(k.length?'<p class="summary">'+k.map(hi).join(' · ')+'</p>':''))+
+      (m.length?'<p class="method"><b>Method:</b> '+hi(m.join(', '))+'</p>':'')+
+      '<div class="actions">'+readBtn(p)+'<button class="btn light" type="button" data-open="'+esc(p.id)+'">Details</button></div>'+
+      '</article></li>';
+  }
+  async function render(){
+    var res=await rank(); if(!res) return;
+    var by=function(a,b){return a.p.title.localeCompare(b.p.title);};
+    if(state.sort==='title') res.sort(by);
+    else if(state.sort==='disc') res.sort(function(a,b){return a.p.discipline.localeCompare(b.p.discipline)||by(a,b);});
+    else if(state.sort==='year') res.sort(function(a,b){return String(b.p.year).localeCompare(String(a.p.year))||by(a,b);});
+    else if(state.q) res.sort(function(a,b){return b.score-a.score;});
+    else res.sort(by);
+    var n=res.length, total=PAPERS.length, q=state.q.trim();
+    var filtered = state.area!=='All'||state.disc!=='All'||state.method!=='All'||state.year!=='All';
+    var areaName = state.area!=='All' ? AREAS.filter(function(a){return a.id===state.area;})[0].name : '';
+    $('heading').textContent = q ? 'Search Results' : (state.disc!=='All' ? state.disc : (areaName || 'All Papers'));
+    var near = n && res[0].near;
+    $('count').innerHTML = esc(near ? 'No exact matches for “'+q+'”. Here are the closest papers.' : q ? n+' of '+total+' papers match “'+q+'”' : n+' paper'+(n===1?'':'s')) +
+      ((q||filtered) ? '<button class="clear" type="button" id="clear">Clear</button>' : '');
+    var fx=Object.keys(fixes).filter(function(t){return fixes[t];});
+    $('note').hidden=!(q&&fx.length);
+    if(q&&fx.length){
+      var fixed=fold(q); fx.forEach(function(t){ fixed=fixed.replace(new RegExp('\\b'+reEsc(t)),fixes[t]); });
+      $('note').innerHTML='Also showing results for <button type="button" id="usefix" data-q="'+esc(fixed)+'">'+esc(fixed)+'</button>';
+    }
+    $('list').innerHTML = n ? res.map(card).join('') :
+      '<li class="empty">No papers match that search. Try fewer words or a different subject.</li>';
+  }
+
+  /* detail view */
+  var current=null, citeStyle='mla';
+  function byId(id){ for(var i=0;i<PAPERS.length;i++) if(PAPERS[i].id===id) return PAPERS[i]; return null; }
+  function paperLink(p){
+    return location.origin+location.pathname+'?paper='+encodeURIComponent(p.id);
+  }
+  function citation(p, style){
+    var year = p.year ? String(p.year).split(/[–-]/).pop().trim() : '';
+    if(year.length===2) year='20'+year;
+    var url = p.pdf || paperLink(p);
+    if(style==='apa'){
+      return '<i>'+esc(p.title)+'</i>. ('+esc(year||'n.d.')+'). [Unpublished AP Research paper]. Boise Senior High School. '+esc(url);
+    }
+    return '“'+esc(p.title)+'.” <i>AP Research Archive</i>, Boise Senior High School'+(year?', '+esc(year):'')+', '+esc(url)+'.';
+  }
+  function setCite(){
+    $('t-mla').setAttribute('aria-selected', citeStyle==='mla');
+    $('t-apa').setAttribute('aria-selected', citeStyle==='apa');
+    $('d-cite').innerHTML = citation(current, citeStyle);
+  }
+  function openPaper(id, push){
+    var p=byId(id); if(!p) return;
+    current=p;
+    $('d-meta').textContent=[p.discipline, p.pages?p.pages+' pages':'', p.year||''].filter(Boolean).join(' · ');
+    $('d-title').textContent=p.title;
+    $('d-rq').textContent=p.rq||'Not listed.';
+    $('d-sum').textContent=p.summary||'';
+    $('d-sum').parentNode.hidden=!p.summary;
+    $('d-facts').innerHTML=[
+      methods(p).length?'<span><b>Method:</b> '+esc(methods(p).join(', '))+'</span>':'',
+      areaNames(p).length?'<span><b>Category:</b> '+esc(areaNames(p).join(', '))+'</span>':''].join('');
+    $('d-kw').innerHTML=kws(p).map(function(w){return '<button type="button" data-kw="'+esc(w)+'">'+esc(w)+'</button>';}).join('');
+    $('d-actions').innerHTML=readBtn(p);
+    $('copied').textContent='';
+    setCite();
+    var d=$('detail');
+    showDlg(d);
+    if(push!==false) setLocation(p.id);
+  }
+  function closeDlg(d){ if(d.open){ if(d.close) d.close(); else d.removeAttribute('open'); } }
+  function closePaper(){ closeDlg($('detail')); }
+  function closeAll(){ closeDlg($('detail')); closeDlg($('info')); }
+  function showDlg(d){
+    if(tallFrame() && typeof d.show==='function') openInline(d);
+    else if(typeof d.showModal==='function'){ if(!d.open) d.showModal(); } else d.setAttribute('open','');
+  }
+  var lastY=0;
+  document.addEventListener('click',function(e){ lastY=e.pageY||0; },true);
+  // In a Google Sites embed the frame is stretched taller than the screen, so a centered pop-up can land off screen
+  // and fight the site's scrolling. There, open the details in the page itself, next to where the visitor clicked.
+  function tallFrame(){ return window.innerHeight > ((window.screen && screen.availHeight) || 1000) + 40; }
+  function openInline(d){
+    var bd=document.querySelector('.inline-backdrop');
+    if(!bd){ bd=document.createElement('div'); bd.className='inline-backdrop'; bd.addEventListener('click',closeAll); document.body.appendChild(bd); }
+    d.classList.add('inline');
+    if(!d.open) d.show();
+    var docH=Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    bd.style.height=docH+'px'; bd.hidden=false;
+    var top=Math.max(16, lastY-160);
+    top=Math.max(16, Math.min(top, docH-d.offsetHeight-16));
+    d.style.top=top+'px';
+  }
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; ['detail','info'].forEach(function(id){ var d=$(id); if(d.open && d.classList.contains('inline')) closeDlg(d); }); });
+  function setLocation(id){
+    try{ history.replaceState(null,'', location.pathname+(id?'?paper='+encodeURIComponent(id):'')); }catch(e){}
+  }
+  function copy(text){
+    var done=function(){ $('copied').textContent='Copied'; setTimeout(function(){ $('copied').textContent=''; },2000); };
+    var fallback=function(){
+      var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      $('detail').appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ $('copied').textContent='Press Ctrl+C to copy'; }
+      ta.remove();
+    };
+    try{ navigator.clipboard.writeText(text).then(done, fallback); }catch(e){ fallback(); }
+  }
+
+  /* controls */
+  function buildAreas(){
+    var counts={}; PAPERS.forEach(function(p){ areasOf(p).forEach(function(a){ counts[a]=(counts[a]||0)+1; }); });
+    $('areas').innerHTML=AREAS.filter(function(a){return counts[a.id];}).map(function(a){
+      return '<button class="area" type="button" data-area="'+a.id+'" aria-pressed="'+(state.area===a.id)+'">'+
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+a.icon+'</svg><span>'+esc(a.name)+'</span><small>'+counts[a.id]+(counts[a.id]===1?' paper':' papers')+'</small></button>';
+    }).join('');
+  }
+  function buildSelects(){
+    var counts={}, years={}, mcount={};
+    PAPERS.forEach(function(p){ counts[p.discipline]=(counts[p.discipline]||0)+1; if(p.year) years[p.year]=1; methods(p).forEach(function(m){ mcount[m]=(mcount[m]||0)+1; }); });
+    Object.keys(mcount).sort(function(a,b){return mcount[b]-mcount[a];}).forEach(function(m){ var o=document.createElement('option'); o.value=m; o.textContent=m+' ('+mcount[m]+')'; $('method').appendChild(o); });
+    $('method').parentNode.hidden=!Object.keys(mcount).length;
+    Object.keys(counts).sort().forEach(function(d){
+      var o=document.createElement('option'); o.value=d; o.textContent=d+' ('+counts[d]+')'; $('disc').appendChild(o);
+    });
+    var ys=Object.keys(years).sort().reverse();
+    ys.forEach(function(y){ var o=document.createElement('option'); o.value=y; o.textContent=y; $('year').appendChild(o); });
+    $('year-wrap').hidden = ys.length===0;
+  }
+  function resetFilters(){
+    state.q=''; state.area='All'; state.disc='All'; state.method='All'; state.year='All';
+    $('q').value=''; $('disc').value='All'; $('method').value='All'; $('year').value='All';
+    buildAreas(); render();
+  }
+
+  var t;
+  $('q').addEventListener('input',function(e){ clearTimeout(t); state.q=e.target.value; t=setTimeout(render,200); });
+  $('form').addEventListener('submit',function(e){ e.preventDefault(); state.q=$('q').value; render(); });
+  $('areas').addEventListener('click',function(e){
+    var b=e.target.closest('[data-area]'); if(!b) return;
+    var id=b.getAttribute('data-area');
+    state.area = state.area===id ? 'All' : id; state.disc='All'; $('disc').value='All';
+    buildAreas(); render();
+  });
+  $('disc').onchange=function(e){ state.disc=e.target.value; state.area='All'; buildAreas(); render(); };
+  $('year').onchange=function(e){ state.year=e.target.value; render(); };
+  $('method').onchange=function(e){ state.method=e.target.value; render(); };
+  $('note').addEventListener('click',function(e){ var b=e.target.closest('#usefix'); if(!b) return; $('q').value=b.getAttribute('data-q'); state.q=$('q').value; render(); });
+  $('sort').onchange=function(e){ state.sort=e.target.value; render(); };
+  $('exact').onchange=function(e){ state.exact=e.target.checked; render(); };
+  $('count').addEventListener('click',function(e){ if(e.target.id==='clear') resetFilters(); });
+  $('list').addEventListener('click',function(e){ var b=e.target.closest('[data-open]'); if(b) openPaper(b.getAttribute('data-open')); });
+  $('d-kw').addEventListener('click',function(e){
+    var b=e.target.closest('[data-kw]'); if(!b) return;
+    closePaper(); $('q').value=b.getAttribute('data-kw'); state.q=$('q').value; render();
+    $('q').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('d-close').onclick=closePaper;
+  $('detail').addEventListener('close',function(){
+    setLocation(null);
+    var d=$('detail'); d.classList.remove('inline'); d.style.top='';
+    var bd=document.querySelector('.inline-backdrop'); if(bd) bd.hidden=true;
+  });
+  $('detail').addEventListener('click',function(e){ if(e.target===this) closePaper(); });
+  $('open-info').onclick=function(){ closePaper(); showDlg($('info')); };
+  $('i-close').onclick=function(){ closeDlg($('info')); };
+  $('info').addEventListener('click',function(e){ if(e.target===this) closeDlg(this); });
+  $('info').addEventListener('close',function(){
+    this.classList.remove('inline'); this.style.top='';
+    var bd=document.querySelector('.inline-backdrop'); if(bd) bd.hidden=true;
+  });
+  $('t-mla').onclick=function(){ citeStyle='mla'; setCite(); };
+  $('t-apa').onclick=function(){ citeStyle='apa'; setCite(); };
+  $('copy-cite').onclick=function(){ copy($('d-cite').textContent); };
+  $('copy-link').onclick=function(){ copy(paperLink(current)); };
+
+  /* load: read the public sheet through Google's chart query endpoint (works without sign-in, CORS-enabled) */
+  function sheetUrl(tab){
+    return 'https://docs.google.com/spreadsheets/d/'+DATA_SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+encodeURIComponent(tab)+'&cb='+Date.now();
+  }
+  function readTab(tab){
+    return fetch(sheetUrl(tab),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }).then(function(t){
+      var j=JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}')+1));
+      if(j.status==='error') throw new Error((j.errors&&j.errors[0]&&j.errors[0].detailed_message)||'query error');
+      var cols=j.table.cols.map(function(c){ return c.label||c.id; });
+      return (j.table.rows||[]).map(function(row){
+        var o={}; cols.forEach(function(c,i){ var cell=row.c[i]; o[c]= cell==null||cell.v==null ? '' : String(cell.f!=null?cell.f:cell.v).trim(); });
+        return o;
+      });
+    });
+  }
+  var KEEP=['id','title','discipline','topic','keywords','rq','category','method','summary','year','pages','pdf'];
+  function clean(o){ var p={}; KEEP.forEach(function(k){ p[k]=o[k]||''; }); return p; }   // only public fields, whatever the sheet holds
+
+  $('count').innerHTML='<span class="loading">Loading papers…</span>';
+  Promise.all([readTab('Papers'), readTab('Site').catch(function(){ return []; })]).then(function(res){
+    PAPERS = res[0].filter(function(p){ return p.id && p.title; }).map(clean);
+    res[1].forEach(function(kv){ if(kv.key) BOOT[kv.key]=kv.value; });
+    buildAreas(); buildSelects(); render(); initSemantic();
+    if(BOOT.form && /^https:\/\/(docs\.google\.com|forms\.gle)\//.test(BOOT.form)){ $('submit-link').href=BOOT.form; $('submit').hidden=false; }
+    var qs=new URLSearchParams(location.search);
+    var start = qs.get('paper') || (location.hash||'').replace('#','');
+    if(start && byId(start)) openPaper(start, false);
+  }).catch(function(err){
+    console.error(err);
+    $('count').innerHTML='Couldn\'t load the archive right now. Please refresh the page in a minute.';
+  });
+})();
+</script>
+</body>
+</html>
